@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 19
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 45
+hide empty members
+hide circle
+
+top to bottom direction
+component "Запуск и сборка контекста\nlabequip.Main / AppContext" as Boot
+component "Пользовательский интерфейс\nlabequip.ui\nLoginFrame, MainFrame,\nEquipmentDialog, BookingDialog" as UI
+component "Бизнес-правила\nlabequip.service\nAuthService, EquipmentService,\nBookingService, PasswordHasher" as Services
+component "Хранение\nlabequip.storage\nStore" as Storage
+component "Предметная модель\nlabequip.model\nUser, Equipment, Booking,\nBookingView, Role, Status" as Model
+component "Автоматические проверки\nlabequip.test\nSelfTest" as Tests
+Boot ..> UI : создаёт окна
+Boot ..> Services : создаёт контекст
+UI ..> Services : вызовы сервисов
+UI ..> Model : данные
+Services ..> Storage : чтение и запись
+Services ..> Model : записи
+Storage ..> Model : сериализация
+Tests ..> Services : проверка правил
+Tests ..> Model
+note bottom of Model
+  Логические компоненты одного приложения.
+  Отдельных серверов и сетевых API нет.
+  Java-классы интерфейсов не вводились:
+  вызовы выполняются через публичные методы.
+end note
+
+@enduml

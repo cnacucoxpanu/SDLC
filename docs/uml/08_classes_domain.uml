@@ -1,0 +1,69 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 19
+skinparam classAttributeIconSize 0
+skinparam nodesep 35
+skinparam ranksep 45
+hide empty members
+hide circle
+
+top to bottom direction
+class User <<record>> {
+  - id : int
+  - login : String
+  - passwordHash : String
+  - fullName : String
+  - role : Role
+}
+class Equipment <<record>> {
+  - id : int
+  - invNumber : String
+  - name : String
+  - category : String
+  - room : String
+  - status : Status
+  + withStatus(newStatus : Status) : Equipment
+}
+class Booking <<record>> {
+  - id : int
+  - equipmentId : int
+  - userId : int
+  - from : LocalDate
+  - to : LocalDate
+  - active : boolean
+  - note : String
+  + isActual(today : LocalDate) : boolean
+  + overlaps(from : LocalDate, to : LocalDate) : boolean
+  + cancelled(reason : String) : Booking
+}
+class BookingView <<record>> {
+  - booking : Booking
+  - invNumber : String
+  - equipmentName : String
+  - studentName : String
+}
+enum Role {
+  STUDENT
+  LAB_ASSISTANT
+  + title() : String
+}
+enum Status {
+  FREE
+  IN_REPAIR
+  + title() : String
+}
+User --> Role : role
+Equipment --> Status : status
+Booking "0..*" --> "1" User : userId {by id}
+Booking "0..*" --> "1" Equipment : equipmentId {by id}
+BookingView "0..*" --> "1" Booking : booking
+note bottom of Booking
+  Период [from; to] включает обе границы.
+  Изменение записи создаёт новый record.
+  Связи userId / equipmentId логические.
+end note
+
+@enduml

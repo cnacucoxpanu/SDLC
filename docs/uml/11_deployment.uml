@@ -1,0 +1,17 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 19
+top to bottom direction
+node "Рабочий компьютер" <<device>> {
+  node "Операционная система" <<executionEnvironment>> {
+    node "JVM Java 17+" <<executionEnvironment>> {
+      artifact "out/labequip/**/*.class\nТочка входа: labequip.Main" as App
+    }
+    artifact "Локальные данные (data/)\nusers.tsv\nequipment.tsv\nbookings.tsv" as Data
+  }
+}
+App ..> Data : чтение и запись
+@enduml
