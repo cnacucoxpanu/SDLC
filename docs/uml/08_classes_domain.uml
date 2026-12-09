@@ -1,69 +1,84 @@
 @startuml
-!pragma layout smetana
-skinparam monochrome true
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
-skinparam defaultFontName Times New Roman
-skinparam defaultFontSize 19
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam ArrowColor #334155
 skinparam classAttributeIconSize 0
-skinparam nodesep 35
-skinparam ranksep 45
-hide empty members
+skinparam nodesep 73
+skinparam ranksep 49
 hide circle
-
-top to bottom direction
-class User <<record>> {
-  - id : int
-  - login : String
-  - passwordHash : String
-  - fullName : String
-  - role : Role
+hide empty members
+<style>
+class {
+  BackgroundColor #F5F8FC
+  LineColor #334155
+  FontColor #172638
 }
-class Equipment <<record>> {
-  - id : int
-  - invNumber : String
-  - name : String
-  - category : String
-  - room : String
-  - status : Status
-  + withStatus(newStatus : Status) : Equipment
+enum {
+  BackgroundColor #F5F8FC
+  LineColor #334155
 }
-class Booking <<record>> {
-  - id : int
-  - equipmentId : int
-  - userId : int
-  - from : LocalDate
-  - to : LocalDate
-  - active : boolean
-  - note : String
-  + isActual(today : LocalDate) : boolean
-  + overlaps(from : LocalDate, to : LocalDate) : boolean
-  + cancelled(reason : String) : Booking
+</style>
+skinparam linetype ortho
+class "**BookingView**" as BookingView <<record>> {
+  - <U+0020>booking : Booking
+  - <U+0020>invNumber : String
+  - <U+0020>equipmentName : String
+  - <U+0020>studentName : String
+  + <U+0020>booking() : Booking
+  + <U+0020>invNumber() : String
+  + <U+0020>equipmentName() : String
+  + <U+0020>studentName() : String
 }
-class BookingView <<record>> {
-  - booking : Booking
-  - invNumber : String
-  - equipmentName : String
-  - studentName : String
+class "**Booking**" as Booking <<record>> {
+  - <U+0020>id : int
+  - <U+0020>equipmentId : int
+  - <U+0020>userId : int
+  - <U+0020>from : LocalDate
+  - <U+0020>to : LocalDate
+  - <U+0020>active : boolean
+  - <U+0020>note : String
+  + <U+0020>isActual(today : LocalDate) : boolean
+  + <U+0020>overlaps(otherFrom : LocalDate,\n  otherTo : LocalDate) : boolean
+  + <U+0020>cancelled(reason : String) : Booking
 }
-enum Role {
+class "**User**" as User <<record>> {
+  - <U+0020>id : int
+  - <U+0020>login : String
+  - <U+0020>passwordHash : String
+  - <U+0020>fullName : String
+  - <U+0020>role : Role
+  + <U+0020>id() : int
+  + <U+0020>login() : String
+  + <U+0020>passwordHash() : String
+  + <U+0020>fullName() : String
+  + <U+0020>role() : Role
+}
+class "**Equipment**" as Equipment <<record>> {
+  - <U+0020>id : int
+  - <U+0020>invNumber : String
+  - <U+0020>name : String
+  - <U+0020>category : String
+  - <U+0020>room : String
+  - <U+0020>status : Status
+  + <U+0020>withStatus(newStatus : Status)\n  : Equipment
+}
+enum "**Role**" as Role <<enumeration>> {
   STUDENT
   LAB_ASSISTANT
-  + title() : String
+  + <U+0020>title() : String
 }
-enum Status {
+enum "**Status**" as Status <<enumeration>> {
   FREE
   IN_REPAIR
-  + title() : String
+  + <U+0020>title() : String
+  + <U+0020>toString() : String
 }
-User --> Role : role
-Equipment --> Status : status
-Booking "0..*" --> "1" User : userId {by id}
-Booking "0..*" --> "1" Equipment : equipmentId {by id}
-BookingView "0..*" --> "1" Booking : booking
-note bottom of Booking
-  Период [from; to] включает обе границы.
-  Изменение записи создаёт новый record.
-  Связи userId / equipmentId логические.
-end note
-
+BookingView "0..*" -right-> "1" Booking
+Booking "0..*<U+00A0><U+00A0>" -down-> "1<U+00A0><U+00A0>" User : <U+00A0>по userId
+Booking "0..*<U+00A0><U+00A0>" -down-> "1<U+00A0><U+00A0>" Equipment : <U+00A0>по equipmentId
+User -right[hidden]- Equipment
+User -down-> Role
+Equipment -down-> Status
 @enduml

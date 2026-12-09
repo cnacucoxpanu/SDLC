@@ -1,75 +1,85 @@
 @startuml
-!pragma layout smetana
-skinparam monochrome true
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
-skinparam defaultFontName Times New Roman
-skinparam defaultFontSize 19
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam ArrowColor #334155
 skinparam classAttributeIconSize 0
 skinparam nodesep 35
-skinparam ranksep 45
-hide empty members
+skinparam ranksep 31
 hide circle
+hide empty members
+<style>
+class {
+  BackgroundColor #F5F8FC
+  LineColor #334155
+  FontColor #172638
+}
+enum {
+  BackgroundColor #F5F8FC
+  LineColor #334155
+}
+</style>
+skinparam linetype polyline
 
-top to bottom direction
-class AppContext {
-  + store : Store
-  + auth : AuthService
-  + equipment : EquipmentService
-  + bookings : BookingService
-  + clock : Supplier<LocalDate>
-  + AppContext(dataDir : Path, clock)
+class "**AppContext**" as AppContext {
+  + <U+0020>store : Store
+  + <U+0020>auth : AuthService
+  + <U+0020>equipment : EquipmentService
+  + <U+0020>bookings : BookingService
+  + <U+0020>clock : Supplier<LocalDate>
+  + <U+0020>AppContext(dataDir : Path,\n  clock : Supplier<LocalDate>)
+  - <U+0020>seed() : void
 }
-class AuthService {
-  - store : Store
-  + login(login : String, password : String) : User
+class "**AuthService**" as AuthService {
+  - <U+0020>store : Store
+  + <U+0020>login(login : String,\n  password : String) : User
 }
-class BookingService {
-  - store : Store
-  - clock : Supplier<LocalDate>
-  {static} + MAX_DAYS : int = 7
-  {static} + MAX_ACTUAL_PER_STUDENT : int = 3
-  + book(student, equipmentId, from, to) : Booking
-  + cancel(actor, bookingId) : void
-  + list(viewer, onlyActual) : List<BookingView>
-  + statusText(b : Booking) : String
+class "**BookingService**" as BookingService {
+  - <U+0020>store : Store
+  - <U+0020>clock : Supplier<LocalDate>
+  + <U+0020>MAX_DAYS : int = 7 <U+007B>static<U+007D>
+  + <U+0020>MAX_ACTUAL_PER_STUDENT : int\n  = 3 <U+007B>static<U+007D>
+  + <U+0020>book(student : User, equipmentId : int,\n  from : LocalDate, to : LocalDate) : Booking
+  + <U+0020>cancel(actor : User,\n  bookingId : int) : void
+  + <U+0020>list(viewer : User,\n  onlyActual : boolean) : List<BookingView>
+  + <U+0020>statusText(b : Booking) : String
 }
-class EquipmentService {
-  - store : Store
-  - clock : Supplier<LocalDate>
-  + search(text, status) : List<Equipment>
-  + add(actor, inv, name, category, room) : Equipment
-  + update(actor, id, inv, name, category, room) : Equipment
-  + delete(actor, id) : void
-  + setStatus(actor, id, status) : int
+class "**EquipmentService**" as EquipmentService {
+  - <U+0020>store : Store
+  - <U+0020>clock : Supplier<LocalDate>
+  + <U+0020>search(text : String, status : Status)\n  : List<Equipment>
+  + <U+0020>add(actor : User, inv : String, name : String,\n  category : String, room : String)\n  : Equipment
+  + <U+0020>update(actor : User, id : int, inv : String,\n  name : String, category : String, room : String)\n  : Equipment
+  + <U+0020>delete(actor : User, id : int) : void
+  + <U+0020>setStatus(actor : User, id : int,\n  status : Status) : int
 }
-class Store {
-  - dir : Path
-  - users : List<User>
-  - equipment : List<Equipment>
-  - bookings : List<Booking>
-  + users() : List<User>
-  + equipment() : List<Equipment>
-  + bookings() : List<Booking>
-  + nextBookingId() : int
-  + replaceBooking(b : Booking) : void
-  + save() : void
+class "**Store**" as Store {
+  - <U+0020>dir : Path
+  - <U+0020>users : List<User>
+  - <U+0020>equipment : List<Equipment>
+  - <U+0020>bookings : List<Booking>
+  + <U+0020>users() : List<User>
+  + <U+0020>equipment() : List<Equipment>
+  + <U+0020>bookings() : List<Booking>
+  + <U+0020>nextBookingId() : int
+  + <U+0020>replaceBooking(b : Booking) : void
+  + <U+0020>save() : void
 }
-class PasswordHasher <<utility>> {
-  {static} + hash(password : String) : String
-  {static} + matches(password, stored) : boolean
+class "**PasswordHasher**" as PasswordHasher <<utility>> {
+  - <U+0020>ITERATIONS : int = 20000 <U+007B>static<U+007D>
+  + <U+0020>hash(password : String) : String\n  <U+007B>static<U+007D>
+  + <U+0020>matches(password : String,\n  stored : String) : boolean <U+007B>static<U+007D>
 }
-AppContext --> AuthService
-AppContext --> BookingService
-AppContext --> EquipmentService
-AppContext --> Store
-AuthService --> Store : store
-BookingService --> Store : store
-EquipmentService --> Store : store
-AuthService ..> PasswordHasher : вызов
-note bottom of Store
-  Общий экземпляр Store передаётся сервисам.
-  Полные сигнатуры содержатся в исходном коде.
-  Swing отсутствует в сервисном слое.
-end note
-
+AppContext -down-> AuthService
+AppContext -down-> BookingService
+AppContext -down-> EquipmentService
+AppContext -[norank]-> Store
+AuthService -right[hidden]- BookingService
+BookingService -right[hidden]- EquipmentService
+AuthService -down-> Store
+BookingService -down-> Store
+EquipmentService -down-> Store
+AuthService ..> PasswordHasher : <U+00A0>matches()
+PasswordHasher -right[hidden]- Store
 @enduml

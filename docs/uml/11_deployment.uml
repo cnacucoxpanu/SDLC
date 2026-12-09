@@ -1,17 +1,19 @@
 @startuml
-!pragma layout smetana
-skinparam monochrome true
+skinparam backgroundColor #FFFFFF
 skinparam shadowing false
-skinparam defaultFontName Times New Roman
-skinparam defaultFontSize 19
-top to bottom direction
-node "Рабочий компьютер" <<device>> {
-  node "Операционная система" <<executionEnvironment>> {
-    node "JVM Java 17+" <<executionEnvironment>> {
-      artifact "out/labequip/**/*.class\nТочка входа: labequip.Main" as App
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam ArrowColor #334155
+skinparam nodeBorderColor #334155
+skinparam artifactBorderColor #334155
+skinparam artifactBackgroundColor #F6FAF4
+node "**Рабочий компьютер**" <<device>> #F1F4F7 {
+  node "**Операционная система**" <<executionEnvironment>> #F5F8FC {
+    node "**JVM (Java 17+)**" <<executionEnvironment>> #EAF3FA {
+      artifact "**Скомпилированные классы**\nout/labequip/**/*.class\nТочка входа: labequip.Main" as App
     }
-    artifact "Локальные данные (data/)\nusers.tsv\nequipment.tsv\nbookings.tsv" as Data
+    artifact "**Локальные данные (data/)**\nusers.tsv\nequipment.tsv\nbookings.tsv" as Data
   }
 }
-App ..> Data : чтение и запись
+App ..> Data : <U+00A0>чтение и запись
 @enduml
